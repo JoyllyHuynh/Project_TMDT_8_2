@@ -58,6 +58,49 @@ function formatDate(value) {
     if (Number.isNaN(date.getTime())) return "—";
     return date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
+function getSentimentInfo(sentiment) {
+    const sentiments = {
+        Positive: {
+            label: "Tích cực",
+            icon: "😊",
+            className: "positive"
+        },
+        Neutral: {
+            label: "Trung tính",
+            icon: "😐",
+            className: "neutral"
+        },
+        Negative: {
+            label: "Tiêu cực",
+            icon: "😞",
+            className: "negative"
+        }
+    };
+
+    return sentiments[sentiment] || null;
+}
+
+function renderSentiment(review) {
+    const info = getSentimentInfo(review.sentiment);
+
+    // Đánh giá cũ chưa có kết quả phân tích
+    if (!info || review.sentimentConfidence == null) {
+        return "";
+    }
+
+    const confidence = Number(review.sentimentConfidence) * 100;
+
+    return `
+        <div class="sentiment-result ${info.className}">
+            <strong>
+                ${info.icon} Phân tích cảm xúc: ${info.label}
+            </strong>
+            <span>
+                Độ tin cậy: ${confidence.toFixed(2)}%
+            </span>
+        </div>
+    `;
+}
 
 function showToast(message, type = "info") {
     const toast = document.getElementById("orderToast");
@@ -105,15 +148,30 @@ function renderMyReviews(reviews) {
             <article class="review-row">
                 <div class="review-row-head">
                     <strong>${escapeHtml(review.productTitle)}</strong>
-                    <span class="stars-static">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</span>
+                    <span class="stars-static">
+                        ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
+                    </span>
                 </div>
+
                 <p>${escapeHtml(review.content)}</p>
+
+                ${renderSentiment(review)}
+
                 ${galleryMarkup(review.images)}
-                <p class="muted">Đơn #${escapeHtml(review.orderCode)} · ${escapeHtml(formatDate(review.createdAt))}</p>
+
+                <p class="muted">
+                    Đơn #${escapeHtml(review.orderCode)}
+                    · ${escapeHtml(formatDate(review.createdAt))}
+                </p>
+
                 ${review.reply
-                    ? `<div class="reply"><strong>${escapeHtml(review.reply.sellerName)} phản hồi:</strong> ${escapeHtml(review.reply.content)}</div>`
+                    ? `<div class="reply">
+                        <strong>${escapeHtml(review.reply.sellerName)} phản hồi:</strong>
+                        ${escapeHtml(review.reply.content)}
+                    </div>`
                     : `<p class="muted">Người bán chưa phản hồi.</p>`}
-            </article>`).join("")
+            </article>
+        `).join("")
         : `<p class="empty">Bạn chưa gửi đánh giá nào.</p>`;
 }
 

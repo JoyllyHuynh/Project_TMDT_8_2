@@ -79,3 +79,44 @@
     transition: none;
   }
 }
+/* Kết quả phân tích cảm xúc */
+.sentiment-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+}
+
+.sentiment-result strong {
+    font-weight: 700;
+}
+
+.sentiment-result span {
+    font-size: 0.8rem;
+}
+
+/* Tích cực */
+.sentiment-result.positive {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+/* Trung tính */
+.sentiment-result.neutral {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+/* Tiêu cực */
+.sentiment-result.negative {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
